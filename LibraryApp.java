@@ -51,13 +51,22 @@ public class LibraryApp {
                         manageDigitalLibrary();
                         break;
                     case 12:
+                        showBooks();
+                        break;
+                    case 13:
                         running = false;
                         break;
                     default:
                         System.out.println("Invalid choice.");
                 }
+            } catch (IllegalArgumentException ex) {
+                System.out.println("Invalid data provided: " + ex.getMessage());
+            } catch (IllegalStateException ex) {
+                System.out.println("Operation not allowed in current state: " + ex.getMessage());
+            } catch (NullPointerException ex) {
+                System.out.println("Operation failed due to missing data. Please try again.");
             } catch (RuntimeException ex) {
-                System.out.println("Operation failed: " + ex.getMessage());
+                System.out.println("Unexpected runtime error: " + ex.getMessage());
             }
         }
 
@@ -80,7 +89,8 @@ public class LibraryApp {
         System.out.println("  9.  Manage Membership Status");
         System.out.println("  10. Library Card Operations (Premium/Elite)");
         System.out.println("  11. Digital Library (Elite only)");
-        System.out.println("  12. Exit");
+        System.out.println("  12. Show Books");
+        System.out.println("  13. Exit");
         System.out.println("========================================================");
         System.out.print("Choose: ");
     }
@@ -93,8 +103,7 @@ public class LibraryApp {
         long contact = readLong();
         System.out.print("Email             : ");
         String email = scanner.nextLine();
-        System.out.print("Category          : ");
-        String category = scanner.nextLine();
+        String category = chooseCategory();
 
         Patron patron = new Patron(name, contact, email, category);
         patrons.add(patron);
@@ -125,6 +134,34 @@ public class LibraryApp {
                 break;
             default:
                 System.out.println("Invalid membership type. Membership not created.");
+        }
+    }
+
+    private static String chooseCategory() {
+        while (true) {
+            System.out.println("Category Options:");
+            System.out.println("  1. Student");
+            System.out.println("  2. Faculty");
+            System.out.println("  3. Staff");
+            System.out.println("  4. External Member");
+            System.out.println("  5. Premium Patron");
+            System.out.print("Choose Category (1-5): ");
+
+            int choice = readInt();
+            switch (choice) {
+                case 1:
+                    return "Student";
+                case 2:
+                    return "Faculty";
+                case 3:
+                    return "Staff";
+                case 4:
+                    return "External Member";
+                case 5:
+                    return "Premium Patron";
+                default:
+                    System.out.println("Invalid category choice. Please choose 1 to 5.");
+            }
         }
     }
 
@@ -389,6 +426,18 @@ public class LibraryApp {
                 break;
             default:
                 System.out.println("Invalid choice.");
+        }
+    }
+
+    private static void showBooks() {
+        System.out.println("\n-- Catalog Books --");
+        if (catalog.isEmpty()) {
+            System.out.println("No books available in the catalog.");
+            return;
+        }
+
+        for (Book book : catalog) {
+            book.display();
         }
     }
 
